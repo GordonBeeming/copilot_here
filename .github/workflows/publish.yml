@@ -398,6 +398,8 @@ jobs:
       dotnet_8_version: ${{ steps.versions.outputs.dotnet_8_version }}
       dotnet_9_version: ${{ steps.versions.outputs.dotnet_9_version }}
       dotnet_10_version: ${{ steps.versions.outputs.dotnet_10_version }}
+      dotnet_11_sdk_version: ${{ steps.versions.outputs.dotnet_11_sdk_version }}
+      dotnet_11_runtime_version: ${{ steps.versions.outputs.dotnet_11_runtime_version }}
       golang_version: ${{ steps.versions.outputs.golang_version }}
       maven_version: ${{ steps.versions.outputs.maven_version }}
       gradle_version: ${{ steps.versions.outputs.gradle_version }}
@@ -425,6 +427,13 @@ jobs:
 
           DOTNET_10_VERSION=$(curl -s https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json | jq -r '."latest-sdk"')
           echo "dotnet_10_version=$DOTNET_10_VERSION" >> $GITHUB_OUTPUT
+
+          # csharp-ls 0.29.0+ targets .NET 11: the SDK installs it, the runtime runs it.
+          DOTNET_11_SDK_VERSION=$(curl -s https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/11.0/releases.json | jq -r '."latest-sdk"')
+          echo "dotnet_11_sdk_version=$DOTNET_11_SDK_VERSION" >> $GITHUB_OUTPUT
+
+          DOTNET_11_RUNTIME_VERSION=$(curl -s https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/11.0/releases.json | jq -r '."latest-runtime"')
+          echo "dotnet_11_runtime_version=$DOTNET_11_RUNTIME_VERSION" >> $GITHUB_OUTPUT
 
           CSHARP_LS_VERSION=$(curl -s https://api.nuget.org/v3-flatcontainer/csharp-ls/index.json | jq -r '.versions[-1]')
           echo "csharp_ls_version=$CSHARP_LS_VERSION" >> $GITHUB_OUTPUT
@@ -494,6 +503,8 @@ jobs:
             build_args: |
               COPILOT_VERSION=$COPILOT_VERSION
               DOTNET_SDK_10_VERSION=$DOTNET_10_VERSION
+              DOTNET_SDK_11_VERSION=$DOTNET_11_SDK_VERSION
+              DOTNET_RUNTIME_11_VERSION=$DOTNET_11_RUNTIME_VERSION
               CSHARP_LS_VERSION=$CSHARP_LS_VERSION
           - image: dotnet
             dockerfile: ./docker/generated/Dockerfile.dotnet
@@ -502,6 +513,8 @@ jobs:
               DOTNET_SDK_8_VERSION=$DOTNET_8_VERSION
               DOTNET_SDK_9_VERSION=$DOTNET_9_VERSION
               DOTNET_SDK_10_VERSION=$DOTNET_10_VERSION
+              DOTNET_SDK_11_VERSION=$DOTNET_11_SDK_VERSION
+              DOTNET_RUNTIME_11_VERSION=$DOTNET_11_RUNTIME_VERSION
               CSHARP_LS_VERSION=$CSHARP_LS_VERSION
           - image: dotnet-playwright
             dockerfile: ./docker/generated/Dockerfile.dotnet-playwright
@@ -511,6 +524,8 @@ jobs:
               DOTNET_SDK_9_VERSION=$DOTNET_9_VERSION
               DOTNET_SDK_10_VERSION=$DOTNET_10_VERSION
               PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION
+              DOTNET_SDK_11_VERSION=$DOTNET_11_SDK_VERSION
+              DOTNET_RUNTIME_11_VERSION=$DOTNET_11_RUNTIME_VERSION
               CSHARP_LS_VERSION=$CSHARP_LS_VERSION
           - image: dotnet-rust
             dockerfile: ./docker/generated/Dockerfile.dotnet-rust
@@ -519,6 +534,8 @@ jobs:
               DOTNET_SDK_8_VERSION=$DOTNET_8_VERSION
               DOTNET_SDK_9_VERSION=$DOTNET_9_VERSION
               DOTNET_SDK_10_VERSION=$DOTNET_10_VERSION
+              DOTNET_SDK_11_VERSION=$DOTNET_11_SDK_VERSION
+              DOTNET_RUNTIME_11_VERSION=$DOTNET_11_RUNTIME_VERSION
               CSHARP_LS_VERSION=$CSHARP_LS_VERSION
           - image: java
             dockerfile: ./docker/generated/Dockerfile.java
@@ -554,6 +571,8 @@ jobs:
           ARGS="${ARGS//\$DOTNET_8_VERSION/${{ needs.prepare-versions.outputs.dotnet_8_version }}}"
           ARGS="${ARGS//\$DOTNET_9_VERSION/${{ needs.prepare-versions.outputs.dotnet_9_version }}}"
           ARGS="${ARGS//\$DOTNET_10_VERSION/${{ needs.prepare-versions.outputs.dotnet_10_version }}}"
+          ARGS="${ARGS//\$DOTNET_11_SDK_VERSION/${{ needs.prepare-versions.outputs.dotnet_11_sdk_version }}}"
+          ARGS="${ARGS//\$DOTNET_11_RUNTIME_VERSION/${{ needs.prepare-versions.outputs.dotnet_11_runtime_version }}}"
           ARGS="${ARGS//\$CSHARP_LS_VERSION/${{ needs.prepare-versions.outputs.csharp_ls_version }}}"
           ARGS="${ARGS//\$GOLANG_VERSION/${{ needs.prepare-versions.outputs.golang_version }}}"
           ARGS="${ARGS//\$MAVEN_VERSION/${{ needs.prepare-versions.outputs.maven_version }}}"
